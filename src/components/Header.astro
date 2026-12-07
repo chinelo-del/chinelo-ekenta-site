@@ -1,0 +1,84 @@
+---
+import Wordmark from './Wordmark.astro';
+import SoundToggle from './SoundToggle.astro';
+import Heart from './Heart.astro';
+import { site } from '../data/site';
+import { sections } from '../data/sections';
+---
+<header class="hdr" data-header>
+  <div class="hdr__in">
+    <Wordmark href="#hello" />
+    <nav class="hdr__tools" aria-label="Page tools">
+      <p class="chip" aria-live="polite">
+        <svg class="chip__ring" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="10" cy="10" r="8" fill="none" stroke="var(--ballet)" stroke-width="3" />
+          <circle class="chip__arc" cx="10" cy="10" r="8" fill="none" stroke="var(--cherry)" stroke-width="3" stroke-linecap="round" pathLength="1" />
+        </svg>
+        <span data-progress>{site.ui.progress(0, sections.length)}</span>
+      </p>
+      <SoundToggle />
+      <button type="button" class="hdr__list" data-open-list aria-haspopup="dialog" aria-controls="my-list">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path class="felt" stroke="currentColor" stroke-width="2" d="M4 6.5l1.5 1.5L8 5M11 7h9M4 12.5L5.5 14 8 11M11 13h9M11 19h9M4.5 19h3" /></svg>
+        <span>{site.ui.myList}</span>
+      </button>
+    </nav>
+  </div>
+</header>
+<a href="#hello" class="totop" data-totop aria-label={site.ui.backToTop} tabindex="-1">
+  <Heart size={26} color="var(--milk)" />
+</a>
+<style>
+  .hdr { position: sticky; top: 0; z-index: 100; height: var(--header-h); background: color-mix(in srgb, var(--milk) 92%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid transparent; transition: transform var(--t-small) var(--ease), border-color var(--t-small) var(--ease); padding-top: env(safe-area-inset-top); box-sizing: content-box; }
+  .hdr.is-scrolled { border-bottom-color: rgb(46 15 34 / 0.14); }
+  .hdr__in { height: var(--header-h); display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: var(--max); margin: 0 auto; padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right)); }
+  .hdr__tools { display: flex; align-items: center; gap: 8px; }
+  .chip { margin: 0; display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 12px 0 8px; border-radius: 999px; background: var(--paper); border: 1px solid rgb(46 15 34 / 0.12); font-size: 0.82rem; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .chip__ring { transform: rotate(-90deg); }
+  .chip__arc { stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p, 0)); transition: stroke-dashoffset 600ms var(--ease); }
+  .chip:has([data-progress]) .chip__arc { stroke-dashoffset: calc(1 - var(--p, 0)); }
+  .hdr__list { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--plum); color: var(--milk); font-weight: 600; font-size: 0.9rem; cursor: pointer; white-space: nowrap; }
+  .hdr__list:hover { background: var(--cherry); }
+  @media (max-width: 899px) {
+    .hdr.is-hidden { transform: translateY(calc(-100% - 2px)); }
+  }
+  @media (max-width: 440px) {
+    .chip { padding: 0 8px 0 6px; font-size: 0.78rem; }
+    .chip [data-progress] { font-size: 0; }
+    .chip [data-progress]::after { content: attr(data-short); font-size: 0.8rem; }
+    .hdr__list { padding: 0 12px; }
+  }
+  .totop { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 95; width: 52px; height: 52px; border-radius: 50%; background: var(--cherry); display: grid; place-items: center; box-shadow: var(--shadow-soft); opacity: 0; transform: translateY(20px) scale(0.8); pointer-events: none; transition: opacity var(--t-small) var(--ease), transform var(--t-small) var(--spring); }
+  .totop.is-visible { opacity: 1; transform: none; pointer-events: auto; }
+  @media (min-width: 900px) { .totop { display: none; } }
+</style>
+<script>
+  import { isMobile } from '../scripts/env';
+  const hdr = document.querySelector<HTMLElement>('[data-header]');
+  const top = document.querySelector<HTMLElement>('[data-totop]');
+  const hero = document.getElementById('hello');
+  // short form of the progress chip for very small screens
+  document.querySelectorAll<HTMLElement>('[data-progress]').forEach((el) => {
+    const sync = () => el.setAttribute('data-short', el.textContent?.replace(/ of /, '/').replace(' ticked', ' ✓') ?? '');
+    sync();
+    new MutationObserver(sync).observe(el, { childList: true, characterData: true, subtree: true });
+  });
+  let lastY = window.scrollY;
+  let raf = 0;
+  const onScroll = () => {
+    raf = 0;
+    const y = window.scrollY;
+    const heroEnd = hero ? hero.offsetTop + hero.offsetHeight - 80 : 400;
+    hdr?.classList.toggle('is-scrolled', y > heroEnd);
+    if (hdr) {
+      const listOpen = document.documentElement.classList.contains('list-open');
+      if (isMobile() && y > lastY + 4 && y > 160 && !listOpen) hdr.classList.add('is-hidden');
+      else if (y < lastY - 4 || y < 160) hdr.classList.remove('is-hidden');
+    }
+    const showTop = y > window.innerHeight * 0.9;
+    top?.classList.toggle('is-visible', showTop);
+    if (top) top.tabIndex = showTop ? 0 : -1;
+    lastY = y;
+  };
+  window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(onScroll); }, { passive: true });
+  onScroll();
+</script>

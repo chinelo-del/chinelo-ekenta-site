@@ -1,0 +1,40 @@
+<div class="cursor" data-cursor aria-hidden="true">
+  <svg class="cursor__nib" width="22" height="22" viewBox="0 0 24 24"><path d="M3 21l3.5-9.5L17 1l6 6-10.5 10.5z" fill="var(--bubblegum)" stroke="var(--plum)" stroke-width="1.4" stroke-linejoin="round" /><path d="M3 21l5-5" stroke="var(--plum)" stroke-width="1.4" stroke-linecap="round" /></svg>
+</div>
+<style>
+  .cursor { position: fixed; left: 0; top: 0; z-index: 400; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--bubblegum); pointer-events: none; opacity: 0; transition: width var(--t-small) var(--ease), height var(--t-small) var(--ease), margin var(--t-small) var(--ease), background var(--t-small) var(--ease), border-color var(--t-small) var(--ease), opacity var(--t-small) var(--ease); border: 1.5px solid transparent; display: none; }
+  :global(html.has-cursor) .cursor { display: block; }
+  .cursor.is-on { opacity: 1; }
+  .cursor.is-link { width: 40px; height: 40px; margin: -20px 0 0 -20px; background: rgb(255 126 176 / 0.16); border-color: var(--bubblegum); }
+  .cursor__nib { position: absolute; left: 3px; top: -14px; opacity: 0; transition: opacity var(--t-small) var(--ease); }
+  .cursor.is-nib { background: transparent; }
+  .cursor.is-nib .cursor__nib { opacity: 1; }
+  .cursor.is-field { opacity: 0; }
+</style>
+<script>
+  import { finePointer, reducedMotion } from '../scripts/env';
+  const c = document.querySelector<HTMLElement>('[data-cursor]');
+  if (c && finePointer() && !reducedMotion()) {
+    document.documentElement.classList.add('has-cursor');
+    let x = -100, y = -100, cx = -100, cy = -100, raf = 0;
+    const loop = () => {
+      cx += (x - cx) * 0.22; cy += (y - cy) * 0.22;
+      c.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+      raf = Math.abs(x - cx) + Math.abs(y - cy) > 0.3 ? requestAnimationFrame(loop) : 0;
+    };
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      x = e.clientX; y = e.clientY;
+      c.classList.add('is-on');
+      const t = e.target as Element;
+      const field = !!t.closest('input, textarea, select');
+      const tickable = !field && !!t.closest('[data-tickable], [data-sticker]');
+      const link = !field && !tickable && !!t.closest('a, button, [role="button"], label');
+      c.classList.toggle('is-field', field);
+      c.classList.toggle('is-nib', tickable);
+      c.classList.toggle('is-link', link);
+      if (!raf) raf = requestAnimationFrame(loop);
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => c.classList.remove('is-on'));
+  }
+</script>

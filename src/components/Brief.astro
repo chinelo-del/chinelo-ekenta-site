@@ -1,0 +1,55 @@
+---
+import SectionEyebrow from './SectionEyebrow.astro';
+import Arch from './Arch.astro';
+import { brief } from '../data/brief';
+import { rich } from '../lib/rich';
+---
+<section id="brief" class="brief" data-section aria-labelledby="brief-h">
+  <div class="wrap">
+    <SectionEyebrow id="brief" />
+    <div class="brief__board" data-reveal>
+      <svg class="brief__clip" viewBox="0 0 160 60" aria-hidden="true">
+        <rect x="18" y="20" width="124" height="34" rx="8" fill="var(--plum-soft)" />
+        <rect x="30" y="26" width="100" height="22" rx="5" fill="#8a5a74" />
+        <path d="M56 22c0-14 48-14 48 0" fill="none" stroke="var(--plum-soft)" stroke-width="8" stroke-linecap="round" />
+        <circle cx="80" cy="12" r="4" fill="var(--milk)" />
+      </svg>
+      <div class="brief__paper hl-wait">
+        <div class="brief__photo">
+          <Arch name="brief" alt={brief.photoAlt} sizes="(min-width: 900px) 220px, 34vw" />
+          <svg class="brief__paperclip" viewBox="0 0 30 90" aria-hidden="true"><path class="felt" stroke="var(--plum-soft)" stroke-width="3" d="M20 26V70c0 7-11 7-11 0V14c0-11 17-11 17 0v58c0 15-23 15-23 0V30" /></svg>
+        </div>
+        <h2 id="brief-h" class="brief__h">{brief.heading}</h2>
+        <dl class="brief__rows">
+          {brief.rows.map((r) => (
+            <div class="brief__row">
+              <dt class="mono">{r.label}</dt>
+              <dd set:html={rich(r.value)} />
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  .brief { padding: clamp(56px, 9vw, 120px) 0; }
+  .brief__board { position: relative; max-width: 940px; margin: 12px auto 0; padding: 46px clamp(10px, 2.4vw, 28px) clamp(14px, 3vw, 30px); background: linear-gradient(160deg, #e9b9c6, var(--ballet)); border-radius: 22px; box-shadow: var(--shadow-soft), inset 0 0 0 1px rgb(46 15 34 / 0.06); transform: rotate(-0.6deg); }
+  .brief__clip { position: absolute; top: -18px; left: 50%; width: 150px; transform: translateX(-50%); z-index: 2; filter: drop-shadow(0 4px 4px rgb(46 15 34 / 0.25)); }
+  .brief__paper { position: relative; background: var(--paper); padding: clamp(26px, 5vw, 56px) clamp(18px, 4.5vw, 56px) clamp(26px, 4vw, 48px); box-shadow: 0 2px 0 #f3e6ea, 0 4px 0 #fff, 0 5px 0 #f0dfe4; border-radius: 4px; transform: rotate(0.6deg); }
+  .brief__h { font-size: var(--step-4); margin: 0 0 clamp(20px, 3vw, 36px); max-width: 60%; }
+  .brief__photo { position: absolute; right: clamp(-28px, -2vw, -8px); top: clamp(-30px, -2.5vw, -14px); width: clamp(110px, 26vw, 220px); transform: rotate(4deg); z-index: 1; }
+  .brief__photo :global(.arch) { box-shadow: var(--shadow-soft); border-radius: var(--radius-arch); }
+  .brief__paperclip { position: absolute; top: -26px; left: 22%; width: 22px; z-index: 2; }
+  .brief__rows { margin: 0; }
+  .brief__row { display: grid; grid-template-columns: 1fr; gap: 4px; padding: 16px 0; border-top: 1px solid rgb(46 15 34 / 0.14); }
+  .brief__row:last-child { border-bottom: 1px solid rgb(46 15 34 / 0.14); }
+  .brief__row dt { color: var(--cherry); font-size: 0.74rem; letter-spacing: 0.14em; padding-top: 0.3em; }
+  .brief__row dd { margin: 0; max-width: 62ch; }
+  @media (min-width: 700px) {
+    .brief__row { grid-template-columns: 170px 1fr; gap: 24px; }
+  }
+  @media (max-width: 699px) {
+    .brief__row:nth-child(-n+3) dd { padding-right: 30%; }
+  }
+</style>

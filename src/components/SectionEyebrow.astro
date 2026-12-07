@@ -1,0 +1,20 @@
+---
+import Tick from './Tick.astro';
+import Sparkle from './Sparkle.astro';
+import { sectionById } from '../data/sections';
+interface Props { id: string; extra?: readonly string[] }
+const { id, extra = [] } = Astro.props;
+const s = sectionById(id);
+const parts = [`${s.num}`, s.label, ...extra];
+---
+<div class="sec-eyebrow">
+  <Tick size={26} />
+  <p class="eyebrow">
+    {parts.map((p, i) => (
+      <>
+        {i > 0 && <Sparkle size={10} />}
+        <span>{p}</span>
+      </>
+    ))}
+  </p>
+</div>

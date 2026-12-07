@@ -1,0 +1,112 @@
+---
+import Tick from './Tick.astro';
+import { site } from '../data/site';
+import { sections } from '../data/sections';
+---
+<dialog id="my-list" class="list" aria-labelledby="my-list-title" data-list>
+  <div class="list__page">
+    <div class="list__top">
+      <h2 id="my-list-title" class="list__title hand">{site.ui.listTitle}</h2>
+      <button type="button" class="list__close" data-close-list aria-label={site.ui.listClose}>
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path class="felt" stroke="currentColor" stroke-width="2.4" d="M5 5.5c4.6 4.2 9 8.6 13.5 13M18.5 5c-4.4 4.6-9 9-13.5 13.6" /></svg>
+      </button>
+    </div>
+    <ol class="list__items">
+      {sections.map((s) => (
+        <li data-list-item={s.id}>
+          <a href={`#${s.id}`} data-list-link={s.id} data-tickable>
+            <Tick size={30} />
+            <span class="list__num">{s.num}</span>
+            <span class="list__label">{s.label}</span>
+            <span class="vh">, <span data-list-state>not yet ticked</span></span>
+          </a>
+        </li>
+      ))}
+    </ol>
+    <p class="list__keys mono" data-keys-hint>{site.ui.shortcuts}</p>
+  </div>
+</dialog>
+<style>
+  .list { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--plum); overscroll-behavior: contain; }
+  .list::backdrop { background: rgb(46 15 34 / 0.35); }
+  .list[open] { animation: list-in 450ms var(--ease); }
+  @keyframes list-in { from { opacity: 0; transform: translateY(16px) rotate(-1deg); } }
+  .list__page {
+    min-height: 100%; padding: calc(20px + env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) 72px;
+    background-color: var(--paper);
+    background-image: linear-gradient(90deg, transparent 54px, var(--bubblegum) 54px, var(--bubblegum) 56px, transparent 56px), repeating-linear-gradient(180deg, transparent 0 51px, rgb(194 24 91 / 0.16) 51px 52px);
+    background-position: 0 0, 0 34px;
+    display: flex; flex-direction: column;
+  }
+  .list__top { display: flex; align-items: center; justify-content: space-between; min-height: 52px; max-width: 720px; width: 100%; margin: 0 auto; }
+  .list__title { font-size: 2.6rem; color: var(--cherry); margin: 0; font-family: var(--f-hand); font-weight: 700; letter-spacing: 0; }
+  .list__close { width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid var(--plum); background: var(--milk); cursor: pointer; display: grid; place-items: center; }
+  .list__items { list-style: none; margin: 8px auto 0; padding: 0; max-width: 720px; width: 100%; flex: 1; }
+  .list__items li { border: 0; }
+  .list__items a { display: flex; align-items: center; gap: 14px; min-height: 52px; color: var(--plum); text-decoration: none; font-size: clamp(1.25rem, 1rem + 1.4vw, 2rem); font-family: var(--f-display); }
+  .list__items a:hover .list__label { color: var(--cherry); }
+  .list__num { font-family: var(--f-mono); font-size: 0.8rem; color: var(--plum-soft); letter-spacing: 0.08em; width: 2ch; }
+  .list__label { position: relative; transition: color var(--t-small) var(--ease); }
+  .list__label::after { content: ''; position: absolute; left: -2px; right: -2px; top: 55%; height: 2px; background: var(--cherry); border-radius: 2px; transform: scaleX(0); transform-origin: left; transition: transform 500ms var(--ease) 200ms; }
+  li.is-ticked .list__label { color: var(--plum-soft); }
+  li.is-ticked .list__label::after { transform: scaleX(1); }
+  li[data-current] .list__label { font-style: italic; }
+  .list__keys { margin: 24px auto 0; max-width: 720px; width: 100%; font-size: 0.72rem; color: var(--plum-soft); }
+  @media (hover: none), (pointer: coarse) { .list__keys { display: none; } }
+</style>
+<script>
+  import { sound } from '../scripts/sound';
+  const dlg = document.querySelector<HTMLDialogElement>('[data-list]');
+  let opener: HTMLElement | null = null;
+  const open = (from?: HTMLElement | null) => {
+    if (!dlg || dlg.open) return;
+    opener = from ?? (document.activeElement as HTMLElement | null);
+    dlg.showModal();
+    document.documentElement.classList.add('list-open');
+    const cur = dlg.querySelector<HTMLElement>('[data-current] a') ?? dlg.querySelector<HTMLElement>('a');
+    cur?.focus();
+  };
+  const close = () => {
+    if (!dlg?.open) return;
+    dlg.close();
+  };
+  dlg?.addEventListener('close', () => {
+    document.documentElement.classList.remove('list-open');
+    (opener ?? document.querySelector<HTMLElement>('[data-open-list]'))?.focus({ preventScroll: true });
+  });
+  dlg?.addEventListener('click', (e) => { if (e.target === dlg) close(); });
+  document.querySelectorAll<HTMLElement>('[data-open-list]').forEach((b) => b.addEventListener('click', () => open(b)));
+  dlg?.querySelector('[data-close-list]')?.addEventListener('click', close);
+  // focus trap (dialog is modal already, this keeps Tab cycling inside the page)
+  dlg?.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const f = Array.from(dlg.querySelectorAll<HTMLElement>('a[href], button'));
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
+  });
+  const jump = (id: string) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    opener = null;
+    close();
+    el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    history.replaceState(history.state, '', `#${id}`);
+    const h = el.querySelector<HTMLElement>('h1, h2');
+    if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  };
+  dlg?.querySelectorAll<HTMLAnchorElement>('[data-list-link]').forEach((a) =>
+    a.addEventListener('click', (e) => { e.preventDefault(); jump(a.dataset.listLink ?? ''); }),
+  );
+  // Desktop keyboard shortcuts
+  const ids = Array.from(document.querySelectorAll<HTMLElement>('section[data-section]')).map((s) => s.id);
+  window.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const t = e.target as HTMLElement;
+    if (t.closest('input, textarea, select, [contenteditable]')) return;
+    if (document.documentElement.classList.contains('intro-on')) return;
+    if (/^[1-9]$/.test(e.key)) { const id = ids[Number(e.key) - 1]; if (id) { e.preventDefault(); jump(id); } }
+    else if (e.key === 'm' || e.key === 'M') { e.preventDefault(); dlg?.open ? close() : open(document.querySelector<HTMLElement>('[data-open-list]')); }
+    else if (e.key === 's' || e.key === 'S') { e.preventDefault(); sound.toggle(); }
+  });
+</script>

@@ -1,0 +1,140 @@
+---
+import SectionEyebrow from './SectionEyebrow.astro';
+import { rail, tickets } from '../data/tickets';
+const stampTone: Record<string, string> = { 'IN THE OVEN': 'cherry', PLATED: 'plum', PREPPING: 'soft', 'ALWAYS ON': 'cherry' };
+---
+<section id="rail" class="rail" data-section aria-labelledby="rail-h">
+  <div class="wrap rail__head">
+    <div>
+      <SectionEyebrow id="rail" />
+      <h2 id="rail-h">{rail.heading}</h2>
+      <p class="lede">{rail.intro}</p>
+    </div>
+    <div class="rail__arrows">
+      <button type="button" class="rail__arrow" data-rail-prev aria-label={rail.prev}>
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path class="felt" stroke="currentColor" stroke-width="2.4" d="M15 4.5c-3 2.6-5.6 5-8 7.6 2.6 2.6 5.2 5 8 7.6" /></svg>
+      </button>
+      <button type="button" class="rail__arrow" data-rail-next aria-label={rail.next}>
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path class="felt" stroke="currentColor" stroke-width="2.4" d="M9 4.5c3 2.6 5.6 5 8 7.6-2.6 2.6-5.2 5-8 7.6" /></svg>
+      </button>
+    </div>
+  </div>
+  <div class="rail__outer">
+    <div class="rail__bar" aria-hidden="true"></div>
+    <ul class="rail__track" data-rail tabindex="0" aria-label={rail.trackLabel}>
+      {tickets.map((t, i) => (
+        <li class="ticket" data-ticket style={`--rot:${[-2.5, 1.8, -1.2, 2.6, -2, 1.2, -2.8, 2][i % 8]}deg; --d:${i * 0.3}s`}>
+          <svg class="ticket__clip" viewBox="0 0 40 46" aria-hidden="true">
+            <rect x="8" y="0" width="24" height="16" rx="3" fill="#8f1446" />
+            <path d="M6 14h28l-3 26H9z" fill="#d6d0d3" stroke="#a59aa0" stroke-width="1.5" />
+            <path d="M12 22h16" stroke="#a59aa0" stroke-width="1.5" />
+          </svg>
+          <article class="ticket__paper">
+            <p class="ticket__table mono">{t.table}</p>
+            <h3 class="ticket__title">{t.title}</h3>
+            <p class="ticket__detail">{t.detail}</p>
+            <p class:list={['ticket__stamp', 'mono', `ticket__stamp--${stampTone[t.stamp] ?? 'cherry'}`]}>{t.stamp}</p>
+          </article>
+        </li>
+      ))}
+    </ul>
+    <p class="rail__swipe hand" data-swipe aria-hidden="true">
+      {rail.swipe}
+      <svg viewBox="0 0 60 24" width="48" height="20"><path class="felt" stroke="var(--cherry)" stroke-width="2.2" d="M2 14c16-6 34-6 52-1M46 6c3 2 6 5 8 7-3 2-6 4-9 7" /></svg>
+    </p>
+  </div>
+</section>
+<style>
+  .rail { padding: clamp(56px, 9vw, 120px) 0 clamp(64px, 9vw, 120px); background: var(--ballet); overflow: clip; }
+  .rail__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+  .rail .lede { color: var(--plum); margin-top: 18px; }
+  .rail :global(.eyebrow) { color: var(--plum); }
+  .rail__arrows { display: none; gap: 10px; flex: none; }
+  .rail__arrow { width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid var(--plum); background: var(--milk); display: grid; place-items: center; cursor: pointer; transition: transform var(--t-small) var(--ease), background var(--t-small) var(--ease); }
+  .rail__arrow:hover { background: var(--butter); transform: translateY(-2px); }
+  .rail__arrow:disabled { opacity: 0.35; cursor: default; transform: none; }
+  .rail__outer { position: relative; margin-top: clamp(32px, 5vw, 56px); }
+  .rail__bar { position: absolute; left: 0; right: 0; top: 12px; height: 12px; background: linear-gradient(180deg, #e2407f, var(--cherry) 45%, #8f1446); border-radius: 6px; box-shadow: 0 6px 10px -4px rgb(46 15 34 / 0.4); }
+  .rail__track { list-style: none; margin: 0; padding: 4px var(--gutter) 36px; display: flex; gap: 0; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; overscroll-behavior-x: contain; }
+  .rail__track::-webkit-scrollbar { display: none; }
+  .rail__track:focus-visible { outline-offset: -3px; }
+  .rail__track.is-grabbing { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+  .ticket { flex: 0 0 auto; width: min(76vw, 300px); margin-right: -14px; scroll-snap-align: start; position: relative; padding-top: 4px; transform-origin: 50% 0; transform: rotate(var(--rot)); transition: transform 500ms var(--spring); cursor: pointer; }
+  .ticket:last-child { margin-right: var(--gutter); }
+  .ticket__clip { position: relative; z-index: 2; width: 34px; margin: 0 auto -16px; display: block; }
+  .ticket__paper {
+    position: relative; background: var(--paper); padding: 30px 22px 26px; min-height: 250px; box-shadow: 0 14px 24px -14px rgb(46 15 34 / 0.45);
+    -webkit-mask: radial-gradient(circle 5px at 8px 0, transparent 98%, #000) -8px 0 / 16px 100% repeat-x;
+            mask: radial-gradient(circle 5px at 8px 0, transparent 98%, #000) -8px 0 / 16px 100% repeat-x;
+    border-bottom: 3px solid var(--bubblegum);
+  }
+  .ticket__paper::before { content: ''; position: absolute; left: 0; right: 0; top: 14px; border-top: 1.5px dashed rgb(46 15 34 / 0.25); }
+  .ticket__table { margin: 8px 0 10px; color: var(--plum-soft); font-size: 0.75rem; letter-spacing: 0.16em; }
+  .ticket__title { font-size: 1.55rem; line-height: 1.08; margin-bottom: 10px; }
+  .ticket__detail { font-size: 0.98rem; margin-bottom: 52px; }
+  .ticket__stamp { position: absolute; right: 16px; bottom: 18px; margin: 0; padding: 5px 10px; border: 2.5px double currentColor; border-radius: 6px; font-weight: 600; font-size: 0.72rem; letter-spacing: 0.14em; transform: rotate(-8deg); opacity: 0.92; mix-blend-mode: multiply; }
+  .ticket__stamp--cherry { color: var(--cherry); }
+  .ticket__stamp--plum { color: var(--plum); }
+  .ticket__stamp--soft { color: #7a3a5c; }
+  .ticket.is-lifted { animation: lift 700ms var(--ease); }
+  @keyframes lift { 0% { transform: rotate(var(--rot)); } 25% { transform: translateY(-14px) rotate(calc(var(--rot) - 5deg)); } 50% { transform: translateY(-10px) rotate(calc(var(--rot) + 4deg)); } 75% { transform: translateY(-6px) rotate(calc(var(--rot) - 2deg)); } 100% { transform: rotate(var(--rot)); } }
+  .rail__swipe { display: flex; align-items: center; gap: 6px; margin: -8px var(--gutter) 0 auto; justify-content: flex-end; font-size: 1.35rem; color: var(--cherry-deep); transition: opacity 400ms var(--ease); }
+  .rail__swipe.is-gone { opacity: 0; }
+  @media (hover: hover) and (pointer: fine) {
+    .ticket:hover { animation: swing 1.6s var(--ease) infinite; }
+    @keyframes swing { 0%, 100% { transform: rotate(var(--rot)); } 50% { transform: rotate(calc(var(--rot) * -1.4)); } }
+  }
+  @media (min-width: 900px) {
+    .rail__arrows { display: flex; }
+    .rail__swipe { display: none; }
+    .rail__track { scroll-snap-type: x proximity; cursor: grab; padding-inline: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter))); }
+    .ticket { width: 300px; }
+  }
+</style>
+<script>
+  const track = document.querySelector<HTMLElement>('[data-rail]');
+  const prev = document.querySelector<HTMLButtonElement>('[data-rail-prev]');
+  const next = document.querySelector<HTMLButtonElement>('[data-rail-next]');
+  const swipe = document.querySelector<HTMLElement>('[data-swipe]');
+  if (track) {
+    const step = () => (track.querySelector<HTMLElement>('[data-ticket]')?.offsetWidth ?? 280) - 14;
+    const behaviour = (): ScrollBehavior => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+    const go = (dir: number) => track.scrollBy({ left: dir * step(), behavior: behaviour() });
+    prev?.addEventListener('click', () => go(-1));
+    next?.addEventListener('click', () => go(1));
+    const sync = () => {
+      if (prev) prev.disabled = track.scrollLeft < 4;
+      if (next) next.disabled = track.scrollLeft + track.clientWidth > track.scrollWidth - 4;
+      if (track.scrollLeft > 20) swipe?.classList.add('is-gone');
+    };
+    track.addEventListener('scroll', sync, { passive: true });
+    sync();
+    track.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+    });
+    // mouse drag to scroll on desktop
+    let down = false, sx = 0, sl = 0, dragged = false;
+    track.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      down = true; dragged = false; sx = e.clientX; sl = track.scrollLeft;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!down) return;
+      const dx = e.clientX - sx;
+      if (Math.abs(dx) > 4) { dragged = true; track.classList.add('is-grabbing'); }
+      if (dragged) track.scrollLeft = sl - dx;
+    });
+    window.addEventListener('pointerup', () => {
+      if (!down) return;
+      down = false;
+      track.classList.remove('is-grabbing');
+    });
+    track.querySelectorAll<HTMLElement>('[data-ticket]').forEach((t) => t.addEventListener('click', () => {
+      if (dragged) return;
+      t.classList.remove('is-lifted');
+      void t.offsetWidth;
+      t.classList.add('is-lifted');
+    }));
+  }
+</script>

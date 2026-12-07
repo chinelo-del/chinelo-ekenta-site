@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Intro from '../components/Intro.astro';
+import Header from '../components/Header.astro';
+import ListOverlay from '../components/ListOverlay.astro';
+import Cursor from '../components/Cursor.astro';
+import Hello from '../components/Hello.astro';
+import Brief from '../components/Brief.astro';
+import Method from '../components/Method.astro';
+import Rail from '../components/Rail.astro';
+import Receipt from '../components/Receipt.astro';
+import Climb from '../components/Climb.astro';
+import OffTheClock from '../components/OffTheClock.astro';
+import KindWords from '../components/KindWords.astro';
+import SayHi from '../components/SayHi.astro';
+---
+<BaseLayout>
+  <Header />
+  <main id="main" tabindex="-1">
+    <Hello />
+    <Brief />
+    <Method />
+    <Rail />
+    <Receipt />
+    <Climb />
+    <OffTheClock />
+    <KindWords />
+    <SayHi />
+  </main>
+  <ListOverlay />
+  <Intro />
+  <Cursor />
+</BaseLayout>
+<script>
+  import { initTicks } from '../scripts/ticks';
+  import { initReveal } from '../scripts/reveal';
+  import { initSoundToggles } from '../scripts/sound';
+  initSoundToggles();
+  initTicks();
+  initReveal();
+</script>
+<style is:global>
+  main:focus { outline: none; }
+</style>

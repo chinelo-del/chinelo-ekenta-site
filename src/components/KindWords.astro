@@ -1,0 +1,95 @@
+---
+import SectionEyebrow from './SectionEyebrow.astro';
+import { kindWords } from '../data/kindWords';
+import { site } from '../data/site';
+---
+<section id="kind-words" class="kw" data-section aria-labelledby="kw-h">
+  <div class="wrap kw__in">
+    <div class="kw__head">
+      <SectionEyebrow id="kind-words" />
+      <h2 id="kw-h">{kindWords.heading}</h2>
+    </div>
+    <div class="chat" data-chat role="group" aria-label={kindWords.windowLabel}>
+      <div class="chat__bar">
+        <span class="chat__avatar" aria-hidden="true">A</span>
+        <span class="chat__who">{kindWords.from}</span>
+        <span class="chat__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      </div>
+      <div class="chat__body">
+        <div class="chat__typing" data-typing aria-hidden="true"><i></i><i></i><i></i></div>
+        <figure class="bubble bubble--in" data-msg>
+          <blockquote><p>"{kindWords.quote}"</p></blockquote>
+          <figcaption class="vh">{kindWords.from}</figcaption>
+        </figure>
+        <p class="bubble bubble--out" data-msg>
+          {kindWords.reply}
+          <svg class="bubble__flower" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+            {[0, 72, 144, 216, 288].map((a) => <ellipse cx="16" cy="8.5" rx="5" ry="7.5" fill="var(--bubblegum)" transform={`rotate(${a} 16 16)`} />)}
+            <circle cx="16" cy="16" r="4.5" fill="var(--butter)" />
+          </svg>
+        </p>
+        <p class="bubble bubble--in bubble--link" data-msg>
+          <a href={site.linkedinRecommendations} target="_blank" rel="noopener noreferrer">{kindWords.linkText}<span class="vh"> (opens in a new tab)</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path class="felt" stroke="currentColor" stroke-width="2.4" d="M7 17L17 7M9 6.5h8.5V15" /></svg>
+          </a>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  .kw { padding: clamp(56px, 9vw, 130px) 0; background: var(--lilac); }
+  .kw :global(.eyebrow) { color: var(--plum); }
+  .kw__in { display: grid; gap: 32px; }
+  @media (min-width: 900px) { .kw__in { grid-template-columns: 0.8fr 1.2fr; align-items: center; gap: 64px; } }
+  .chat { background: var(--milk); border-radius: 28px; box-shadow: 0 30px 50px -30px rgb(46 15 34 / 0.6); overflow: hidden; max-width: 560px; width: 100%; justify-self: center; border: 6px solid var(--plum); }
+  .chat__bar { display: flex; align-items: center; gap: 12px; padding: 14px 18px; background: var(--plum); color: var(--milk); }
+  .chat__avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--mint); color: var(--plum); display: grid; place-items: center; font-family: var(--f-display); font-style: italic; font-weight: 700; font-size: 1.2rem; }
+  .chat__who { font-weight: 600; flex: 1; }
+  .chat__dots { display: flex; gap: 4px; }
+  .chat__dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--milk); opacity: 0.6; }
+  .chat__body { padding: 22px 16px 26px; display: flex; flex-direction: column; gap: 12px; min-height: 340px; background-image: radial-gradient(rgb(194 24 91 / 0.08) 1.5px, transparent 1.5px); background-size: 18px 18px; }
+  .bubble { margin: 0; max-width: 86%; padding: 12px 16px; border-radius: 20px; font-size: var(--step-0); line-height: 1.45; box-shadow: 0 2px 0 rgb(46 15 34 / 0.08); }
+  .bubble blockquote { margin: 0; }
+  .bubble blockquote p { margin: 0; font-family: var(--f-display); font-style: italic; font-size: 1.3rem; line-height: 1.3; }
+  .bubble--in { align-self: flex-start; background: #fff; border-bottom-left-radius: 6px; }
+  .bubble--out { align-self: flex-end; background: var(--ballet); border-bottom-right-radius: 6px; display: inline-flex; align-items: center; gap: 8px; }
+  .bubble__flower { flex: none; animation: none; }
+  .bubble--link a { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; min-height: 32px; }
+  .chat__typing { display: none; align-self: flex-start; gap: 5px; padding: 14px 16px; background: #fff; border-radius: 20px 20px 20px 6px; }
+  .chat__typing i { width: 8px; height: 8px; border-radius: 50%; background: var(--plum-soft); animation: dot 1s infinite ease-in-out; }
+  .chat__typing i:nth-child(2) { animation-delay: 0.15s; }
+  .chat__typing i:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes dot { 0%, 60%, 100% { transform: translateY(0); opacity: 0.5; } 30% { transform: translateY(-5px); opacity: 1; } }
+  :global(.js) .chat.is-waiting [data-msg] { opacity: 0; transform: translateY(14px) scale(0.96); }
+  [data-msg] { transition: opacity 500ms var(--ease), transform 500ms var(--spring); transform-origin: left bottom; }
+  .bubble--out[data-msg] { transform-origin: right bottom; }
+  .chat.is-typing .chat__typing { display: flex; }
+  [data-msg].is-shown { opacity: 1 !important; transform: none !important; }
+</style>
+<script>
+  import { reducedMotion, onceInView } from '../scripts/env';
+  const chat = document.querySelector<HTMLElement>('[data-chat]');
+  if (chat && !reducedMotion()) {
+    chat.classList.add('is-waiting');
+    const msgs = Array.from(chat.querySelectorAll<HTMLElement>('[data-msg]'));
+    const typing = chat.querySelector<HTMLElement>('[data-typing]');
+    onceInView(chat, () => {
+      let i = 0;
+      const next = () => {
+        const m = msgs[i];
+        if (!m) { chat.classList.remove('is-typing'); return; }
+        const isIn = m.classList.contains('bubble--in');
+        chat.classList.toggle('is-typing', isIn);
+        if (typing && isIn) m.before(typing);
+        window.setTimeout(() => {
+          chat.classList.remove('is-typing');
+          m.classList.add('is-shown');
+          i++;
+          window.setTimeout(next, 500);
+        }, isIn ? 1100 : 600);
+      };
+      next();
+    }, 0.4);
+  }
+</script>

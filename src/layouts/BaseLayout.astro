@@ -1,0 +1,91 @@
+---
+import '@fontsource-variable/bodoni-moda/wght.css';
+import '@fontsource-variable/bodoni-moda/wght-italic.css';
+import '@fontsource-variable/hanken-grotesk/wght.css';
+import '@fontsource/caveat/latin-600.css';
+import '@fontsource/caveat/latin-700.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-500.css';
+import '@fontsource/ibm-plex-mono/latin-600.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/type.css';
+import bodoni from '@fontsource-variable/bodoni-moda/files/bodoni-moda-latin-wght-normal.woff2?url';
+import { site } from '../data/site';
+
+const canonical = new URL('/', Astro.site).href;
+const ogImage = new URL(site.meta.ogImage, Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  jobTitle: site.role,
+  worksFor: { '@type': 'Organization', name: site.company },
+  address: { '@type': 'PostalAddress', addressLocality: site.locality, addressCountry: site.country },
+  email: `mailto:${site.email}`,
+  url: canonical,
+  image: ogImage,
+  sameAs: [site.linkedin, site.x],
+};
+---
+<!doctype html>
+<html lang="en-GB" class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{site.meta.title}</title>
+    <meta name="description" content={site.meta.description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#FFF4F6" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href={bodoni} as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={site.meta.title} />
+    <meta property="og:description" content={site.meta.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={site.meta.ogAlt} />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="profile:first_name" content={site.firstName} />
+    <meta property="profile:last_name" content={site.lastName} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content={site.xHandle} />
+    <meta name="twitter:creator" content={site.xHandle} />
+    <meta name="twitter:title" content={site.meta.title} />
+    <meta name="twitter:description" content={site.meta.description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={site.meta.ogAlt} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        d.classList.remove('no-js');
+        d.classList.add('js');
+        var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var seen = null;
+        try { seen = sessionStorage.getItem('chinelo-intro'); } catch (e) {}
+        if (!rm && !seen && !location.hash) d.classList.add('intro-on');
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">{site.ui.skip}</a>
+    <slot name="before" />
+    <slot />
+    <div class="grain" aria-hidden="true">
+      <svg xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+        <filter id="grain-f"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch" /><feColorMatrix values="0 0 0 0 0.18  0 0 0 0 0.06  0 0 0 0 0.13  0 0 0 1 0" /></filter>
+        <rect width="100%" height="100%" filter="url(#grain-f)" />
+      </svg>
+    </div>
+  </body>
+</html>
+<style is:global>
+  html.intro-on body { overflow: hidden; }
+</style>

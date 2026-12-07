@@ -1,0 +1,43 @@
+---
+/** A portrait in a tall arched frame with a thin cherry outline offset by 8px. Falls back to an illustrated arch if the photo is missing. */
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props { name: string; alt: string; eager?: boolean; sizes: string; class?: string }
+const { name, alt, eager = false, sizes, class: cls = '' } = Astro.props;
+const photos = import.meta.glob<{ default: ImageMetadata }>('../assets/photos/*.{jpg,jpeg,png,webp}', { eager: true });
+const match = Object.entries(photos).find(([path]) => path.split('/').pop()?.split('.')[0] === name);
+const img = match?.[1].default;
+---
+<figure class:list={['arch', cls]}>
+  <div class="arch__frame">
+    {img ? (
+      <Picture
+        src={img}
+        alt={alt}
+        formats={['avif', 'webp']}
+        widths={[320, 480, 640, 800, 1000].filter((w) => w <= img.width)}
+        sizes={sizes}
+        loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={eager ? 'high' : 'auto'}
+        decoding={eager ? 'sync' : 'async'}
+        class="arch__img"
+      />
+    ) : (
+      <svg class="arch__img arch__fallback" viewBox="0 0 300 420" role="img" aria-label={alt}>
+        <rect width="300" height="420" fill="var(--ballet)" />
+        <circle cx="150" cy="150" r="56" fill="var(--bubblegum)" opacity=".55" />
+        <path d="M40 420c8-90 50-140 110-140s102 50 110 140z" fill="var(--lilac)" />
+        <path d="M0 360c60-40 110-30 150-10s100 20 150-10v80H0z" fill="var(--bubblegum)" opacity=".35" />
+      </svg>
+    )}
+    <span class="arch__wash" aria-hidden="true"></span>
+  </div>
+</figure>
+<style>
+  .arch { margin: 0; position: relative; aspect-ratio: 5 / 7; }
+  .arch::before { content: ''; position: absolute; inset: 0; transform: translate(8px, 8px); border: 1.5px solid var(--cherry); border-radius: var(--radius-arch); pointer-events: none; }
+  .arch__frame { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: var(--radius-arch); background: var(--ballet); isolation: isolate; }
+  .arch__frame :global(picture), .arch__frame :global(img), .arch__img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; display: block; }
+  .arch__wash { position: absolute; inset: 0; background: linear-gradient(180deg, var(--bubblegum), var(--lilac)); mix-blend-mode: soft-light; opacity: 0; transition: opacity var(--t-reveal) var(--ease); pointer-events: none; }
+  .arch:hover .arch__wash { opacity: 0.75; }
+</style>

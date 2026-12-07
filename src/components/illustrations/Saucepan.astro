@@ -1,0 +1,34 @@
+---
+/** Saucepan with a wooden spoon that stirs (via --stir), steam and a whisk resting beside it. */
+---
+<svg class="pan" viewBox="0 0 260 240" aria-hidden="true" focusable="false">
+  <g class="pan__steam">
+    <path class="felt" stroke="var(--lilac)" stroke-width="5" d="M90 70c-10-12 10-20 0-34s8-22 0-30" />
+    <path class="felt" stroke="var(--ballet)" stroke-width="5" d="M130 66c-10-14 12-22 0-36s8-20 0-28" />
+    <path class="felt" stroke="var(--lilac)" stroke-width="5" d="M170 72c-10-12 10-20 0-34s8-22 0-30" />
+  </g>
+  <g class="pan__spoon">
+    <path d="M150 128L196 20" stroke="#c99a6b" stroke-width="9" stroke-linecap="round" />
+    <ellipse cx="148" cy="134" rx="11" ry="17" fill="#d8ad80" transform="rotate(24 148 134)" />
+  </g>
+  <path d="M40 108h180l-12 92c-2 14-12 22-26 22H78c-14 0-24-8-26-22z" fill="var(--cherry)" />
+  <path class="felt" d="M44 110c50 4 120 4 172 0" stroke="var(--plum)" stroke-width="3" />
+  <ellipse cx="130" cy="110" rx="92" ry="12" fill="var(--plum)" />
+  <ellipse cx="130" cy="112" rx="84" ry="8" fill="#ff9cc2" class="pan__sauce" />
+  <path d="M220 124h28c6 0 8 8 2 10l-32 8z" fill="var(--plum)" />
+  <path class="felt" d="M64 150c10 30 20 46 34 54" stroke="#ff9cc2" stroke-width="4" opacity=".6" />
+  <path d="M40 108c-8 0-10 8-4 10l8 2z" fill="var(--plum)" />
+  <g class="pan__whisk" transform="translate(16 150) rotate(-24)">
+    <path d="M0 0v48" stroke="var(--plum-soft)" stroke-width="6" stroke-linecap="round" />
+    <path class="felt" stroke="var(--plum-soft)" stroke-width="2" d="M0 48c-14 10-14 40 0 44 14-4 14-34 0-44M0 48c-6 12-6 34 0 44 6-10 6-32 0-44" />
+  </g>
+</svg>
+<style>
+  .pan { width: 100%; height: auto; overflow: visible; }
+  .pan__steam { opacity: 0; transform-box: fill-box; }
+  :global(.is-cooking) .pan__steam { opacity: 1; animation: steam 2.4s var(--ease) infinite; }
+  @keyframes steam { 0% { transform: translateY(10px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-18px); opacity: 0; } }
+  .pan__spoon { transform-origin: 150px 120px; transform: rotate(calc(var(--stir, 0) * 14deg - 10deg)); transition: transform 900ms var(--spring); }
+  .pan__sauce { transition: fill 600ms var(--ease); }
+  :global(.is-cooking) .pan__sauce { fill: var(--bubblegum); }
+</style>

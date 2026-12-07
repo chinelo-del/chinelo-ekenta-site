@@ -1,0 +1,26 @@
+export const recipe = {
+  heading: 'How I deliver, written as a *recipe*',
+  meta: ['SERVES: ABOUT 18 LIVE PROJECTS AT ONCE', 'PREP: ONE GOOD CALL', 'COOK: AS LONG AS IT TAKES TO GET IT RIGHT'],
+  ingredientsTitle: 'Ingredients',
+  methodTitle: 'Method',
+  ingredients: [
+    'A stranger-first user journey',
+    'Real client copy, kept word for word',
+    'Clear, separated developer notes',
+    'WordPress and Elementor',
+    'Astro, when it is the right fit',
+    'Claude Code and AI tools, used with judgement',
+    'SEO explained in plain words',
+    'QA, then QA again',
+    'Warm, honest emails',
+  ],
+  allIn: 'All in? Then we cook.',
+  steps: [
+    { title: 'Listen first.', body: "I start with the client's goals and the people who will use the site, not with a template." },
+    { title: 'Map the journey.', body: 'I plan every page the way a stranger meets it: who are you, can you help me, can I trust you, what do I do next?' },
+    { title: 'Shape the content.', body: 'Copy, structure and the SEO basics, written in plain words. Anything I have assumed is flagged, not hidden.' },
+    { title: 'Brief the build.', body: 'Developers get clear notes. Designers get direction. Nobody has to guess.' },
+    { title: 'Build and test.', body: 'WordPress, Elementor, Astro or an AI-assisted build, then QA on every screen size until it squeaks.' },
+    { title: 'Launch and hand over.', body: 'Go live, check that search engines can see it, hand over cleanly, and stay friendly afterwards.' },
+  ],
+};

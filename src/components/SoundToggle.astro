@@ -1,0 +1,19 @@
+---
+import { site } from '../data/site';
+---
+<button type="button" class="sound" data-sound-toggle aria-pressed="false" data-on={site.ui.soundOn} data-off={site.ui.soundOff}>
+  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path class="felt" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="currentColor" stroke-width="1.5" />
+    <path class="sound__wave felt" d="M15.5 9c1.2 1.6 1.2 4.4 0 6M18 6.5c2.6 3 2.6 8 0 11" stroke="currentColor" stroke-width="1.8" />
+    <path class="sound__off felt" d="M15.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.8" />
+  </svg>
+  <span data-sound-label>{site.ui.soundOff}</span>
+</button>
+<style>
+  .sound { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1.5px solid var(--plum); background: transparent; cursor: pointer; font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
+  .sound[aria-pressed='true'] { background: var(--ballet); }
+  .sound__wave { display: none; }
+  .sound[aria-pressed='true'] .sound__wave { display: block; }
+  .sound[aria-pressed='true'] .sound__off { display: none; }
+  @media (max-width: 480px) { .sound span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } .sound { padding: 0; width: 44px; justify-content: center; } }
+</style>

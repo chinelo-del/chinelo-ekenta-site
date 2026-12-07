@@ -1,0 +1,32 @@
+export const saturday = {
+  heading: 'Off the *clock*',
+  intro: 'The things I love that are not on a Gantt chart.',
+  spin: 'Spin my Saturday',
+  resultsTitle: 'All six, no spinning needed',
+  cookingIndex: 1,
+  countdownTemplate: 'Next performance in X days.',
+  results: [
+    'Hiking a Jos hill, then pretending I am not tired.',
+    'Cooking. I am a very good cook, about once a quarter.',
+    'The gym, with a podcast in my ears.',
+    'Planning a holiday I have not taken. Yet.',
+    'Writing sweet WhatsApp messages to people I love.',
+    'Watching recipe videos with the confidence of a head chef.',
+  ],
+  cassette: {
+    title: 'On repeat',
+    label: 'on repeat',
+    podcasts: ['You Can Rest Here', 'Toke Moments', 'CreativiTEA', 'ISWIS', 'Paul Foh'],
+  },
+  holidays: {
+    title: 'Holidays I have planned but not taken',
+    stamp: 'PLANNED · NOT TAKEN',
+    gateLabel: 'GATE',
+    gate: 'Soon',
+    fromLabel: 'FROM',
+    from: 'Jos',
+    toLabel: 'TO',
+    passLabel: 'BOARDING PASS',
+    destinations: ['Somewhere with a beach', 'Somewhere with snow I can complain about', 'Somewhere with mountains, obviously'],
+  },
+};

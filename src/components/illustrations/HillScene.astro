@@ -1,0 +1,49 @@
+---
+/** Layered Jos hills with balancing boulders, a dashed trail, waypoint flags and a hiker. */
+interface Props { flags: number }
+const { flags } = Astro.props;
+const trail = 'M84 596C150 566 262 562 232 512 202 462 118 470 168 420 218 370 330 398 304 338 286 292 236 270 290 238 330 214 360 204 386 178';
+---
+<svg class="scene" viewBox="0 0 600 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false" data-scene>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdb8f2" /><stop offset=".75" stop-color="#fff4f6" /></linearGradient>
+    <linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9cc2" /><stop offset=".5" stop-color="#ffc3c9" /><stop offset=".8" stop-color="#ffe9a8" /></linearGradient>
+    <mask id="trail-mask"><path d={trail} fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" pathLength="1" class="scene__trailmask" /></mask>
+  </defs>
+  <rect width="600" height="600" fill="url(#sky)" />
+  <rect width="600" height="600" fill="url(#dawn)" class="scene__dawn" />
+  <circle cx="500" cy="210" r="46" fill="#ffe9a8" class="scene__sun" />
+  <path d="M0 360C70 300 150 290 210 330 260 300 300 310 330 340V600H0z" fill="var(--lilac)" />
+  <path d="M330 330c60-50 150-60 270-10V600H330z" fill="#c9b2ee" />
+  <ellipse cx="96" cy="300" rx="26" ry="16" fill="#bea6e8" />
+  <ellipse cx="104" cy="276" rx="17" ry="12" fill="#c9b2ee" transform="rotate(-12 104 276)" />
+  <path d="M40 600C110 430 210 240 330 186c50-22 100-14 140 22 70 62 110 230 130 300V600z" fill="var(--ballet)" />
+  <path d="M330 186c50-22 100-14 140 22 30 26 54 72 74 120-40-60-90-110-150-120-30-4-50-10-64-22z" fill="#f3b9c8" />
+  <ellipse cx="470" cy="214" rx="30" ry="18" fill="#eaa7ba" transform="rotate(8 470 214)" />
+  <ellipse cx="478" cy="186" rx="20" ry="13" fill="#f3b9c8" transform="rotate(-10 478 186)" />
+  <ellipse cx="474" cy="167" rx="11" ry="8" fill="#eaa7ba" />
+  <ellipse cx="256" cy="262" rx="18" ry="12" fill="#eaa7ba" />
+  <path d="M0 600V496c80-40 170-30 240 18 30 22 50 56 60 86z" fill="var(--bubblegum)" opacity=".75" />
+  <path d="M380 600c40-60 120-90 220-90v90z" fill="var(--bubblegum)" opacity=".55" />
+  <path d={trail} fill="none" stroke="var(--plum)" stroke-opacity=".18" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round" />
+  <path d={trail} fill="none" stroke="var(--cherry)" stroke-width="3.5" stroke-dasharray="9 8" stroke-linecap="round" mask="url(#trail-mask)" data-trail />
+  {Array.from({ length: flags }, (_, i) => (
+    <g class="scene__flag" data-scene-flag={i}>
+      <path d="M0 0V-26" stroke="var(--plum)" stroke-width="2.2" stroke-linecap="round" />
+      <path d="M1 -26l18 6-18 6z" fill={i === flags - 1 ? 'var(--cherry)' : 'var(--bubblegum)'} />
+    </g>
+  ))}
+  <g class="scene__hiker" data-hiker>
+    <rect x="-11" y="-14" width="9" height="13" rx="3" fill="var(--plum)" />
+    <circle r="9" cy="-8" fill="var(--bubblegum)" stroke="var(--plum)" stroke-width="2" />
+    <path d="M-6 -15c2-3 4-3 6-1" stroke="var(--plum)" stroke-width="1.6" fill="none" stroke-linecap="round" />
+  </g>
+</svg>
+<style>
+  .scene { width: 100%; height: 100%; display: block; }
+  .scene__trailmask { stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p, 0)); }
+  .scene__dawn { opacity: var(--dawn, 0); transition: opacity 1.2s var(--ease); }
+  .scene__sun { transform: translateY(calc((1 - var(--dawn, 0)) * 120px)); transition: transform 1.4s var(--ease); }
+  .scene__flag > * { transform: scale(0); transform-box: fill-box; transform-origin: 0 100%; transition: transform 500ms var(--spring); }
+  .scene__flag.is-up > * { transform: scale(1); }
+</style>

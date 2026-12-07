@@ -1,0 +1,17 @@
+---
+/** The reusable hand-drawn checkbox and tick. The tick draws when an ancestor gets .is-ticked (or the box itself has .is-ticked). */
+interface Props { size?: number; class?: string; box?: boolean }
+const { size = 28, class: cls = '', box = true } = Astro.props;
+---
+<svg class:list={['tick', cls]} width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+  {box && <path class="tick__box felt" d="M5.5 6.2c6.8-.9 14-.7 20.6-.2.6 6.6.9 13.4.2 20.1-6.9.6-13.8.5-20.6.1-.5-6.6-.8-13.3-.2-20z" />}
+  <path class="tick__mark felt" pathLength="1" d="M7.5 16.8c2.4 1.6 4.3 3.7 5.9 6.3 3.4-6.9 8-12.6 14.3-17.6" />
+</svg>
+<style>
+  .tick { flex: none; overflow: visible; }
+  .tick__box { stroke: var(--plum); stroke-width: 1.8; fill: var(--paper); }
+  .tick__mark { stroke: var(--bubblegum); stroke-width: 3.6; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 600ms var(--ease) 120ms; }
+  :global(.is-ticked) > .tick .tick__mark,
+  :global(section.is-ticked .sec-eyebrow) > .tick .tick__mark,
+  :global(li.is-ticked) > a > .tick .tick__mark { stroke-dashoffset: 0; }
+</style>

@@ -1,0 +1,78 @@
+---
+import SectionEyebrow from './SectionEyebrow.astro';
+import Arch from './Arch.astro';
+import Stickers from './Stickers.astro';
+import { hello } from '../data/stickers';
+import { rich } from '../lib/rich';
+---
+<section id="hello" class="hello" data-section data-sticker-bounds aria-labelledby="hello-name">
+  <div class="hello__in wrap">
+    <div class="hello__eyebrow"><SectionEyebrow id="hello" extra={hello.eyebrow} /></div>
+    <h1 id="hello-name" class="hello__name" tabindex="-1">
+      <span class="hello__first">{hello.first}</span>
+      <span class="hello__last">{hello.last}</span>
+    </h1>
+    <div class="hello__stage">
+      <div class="hello__portrait" data-stage>
+        <Arch name="hero" alt={hello.portraitAlt} eager sizes="(min-width: 900px) 30vw, 70vw" />
+        <Stickers />
+        <p class="hello__note hand" aria-hidden="true">
+          {hello.note}
+          <svg class="hello__arrow" viewBox="0 0 90 60" aria-hidden="true"><path class="felt" stroke="var(--cherry)" stroke-width="2.4" d="M84 8C66 4 40 10 26 26 18 35 14 44 12 54" /><path class="felt" stroke="var(--cherry)" stroke-width="2.4" d="M4 44c3 4 6 7 8 11 3-4 7-7 12-9" /></svg>
+        </p>
+      </div>
+      <button type="button" class="link-btn hello__tidy" data-tidy data-idle={hello.tidy} data-done={hello.tidied} aria-live="polite" tabindex="-1">
+        <span data-tidy-label>{hello.tidy}</span>
+      </button>
+    </div>
+    <div class="hello__copy">
+      <p class="hello__headline display" set:html={rich(hello.headline)} />
+      <p class="lede">{hello.support}</p>
+      <div class="hello__ctas">
+        <a class="btn" href={hello.ctaPrimary.href}>{hello.ctaPrimary.label}</a>
+        <a class="btn btn--ghost" href={hello.ctaSecondary.href}>{hello.ctaSecondary.label}</a>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  .hello { padding: clamp(20px, 4vw, 48px) 0 clamp(64px, 9vw, 120px); overflow: clip; }
+  .hello__in { display: grid; grid-template-columns: 1fr; }
+  .hello__eyebrow { order: 0; }
+  .hello__name { order: 1; font-weight: 500; line-height: 0.8; margin: 0 0 clamp(16px, 4vw, 32px); position: relative; z-index: 1; outline: none; }
+  .hello__first { display: block; font-size: var(--step-hero); letter-spacing: -0.045em; margin-left: -0.04em; }
+  .hello__last { display: block; font-style: italic; font-weight: 400; font-size: clamp(2.2rem, 9vw, 6.5rem); color: var(--cherry); margin-top: 0.08em; letter-spacing: -0.02em; padding-left: 0.08em; }
+  .hello__stage { order: 2; position: relative; display: flex; flex-direction: column; align-items: center; margin-bottom: 24px; }
+  .hello__portrait { position: relative; width: 66%; max-width: 330px; transform: rotate(-2deg); margin: 18px 0 calc(var(--tidy-space, 0px) + 12px); transition: margin 600ms var(--ease); }
+  .hello__note { position: absolute; right: -24%; top: -32px; font-size: 1.35rem; color: var(--cherry); transform: rotate(6deg); margin: 0; white-space: nowrap; pointer-events: none; z-index: 4; }
+  .hello__arrow { position: absolute; width: 52px; left: -40px; top: 18px; transform: scaleX(-1) rotate(-10deg); }
+  .hello__tidy { font-family: var(--f-hand); font-size: 1.35rem; text-decoration: underline wavy var(--bubblegum); color: var(--plum); }
+  .hello__copy { order: 3; }
+  .hello__headline { font-family: var(--f-display); font-size: var(--step-3); line-height: 1.06; letter-spacing: -0.02em; margin: 0 0 0.6em; max-width: 18ch; }
+  .hello__headline :global(em) { color: var(--cherry); }
+  .hello__ctas { display: flex; flex-wrap: wrap; gap: 14px 16px; margin-top: 26px; }
+  @media (max-width: 899px) {
+    .hello__note { right: -6%; top: -36px; font-size: 1.2rem; }
+    .hello__arrow { display: none; }
+  }
+  @media (max-width: 480px) { .hello__ctas .btn { flex: 1 1 100%; } }
+  @media (min-width: 900px) {
+    .hello__in { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; }
+    .hello__eyebrow { grid-column: 1 / -1; grid-row: 1; }
+    .hello__name { grid-column: 1 / -1; grid-row: 2; }
+    .hello__first { font-size: clamp(9rem, 22vw, 21rem); }
+    .hello__last { position: absolute; left: 0.1em; bottom: -0.95em; font-size: clamp(3rem, 6vw, 6.5rem); }
+    .hello__stage { grid-column: 8 / 12; grid-row: 2 / 4; align-self: start; margin-top: clamp(4.5rem, 9vw, 9rem); z-index: 2; }
+    .hello__portrait { width: 100%; max-width: 400px; transform: rotate(1.5deg); margin-top: 0; }
+    .hello__copy { grid-column: 1 / 7; grid-row: 3; margin-top: clamp(5rem, 8vw, 8rem); }
+    .hello__headline { font-size: clamp(2.4rem, 3.6vw, 3.6rem); }
+    .hello__note { right: auto; left: -62%; top: 38%; transform: rotate(-6deg); }
+    .hello__arrow { left: auto; right: -64px; top: -6px; width: 64px; transform: rotate(-8deg) scaleY(-1); }
+  }
+</style>
+<script>
+  import { initStickers } from '../scripts/drag';
+  const stage = document.querySelector<HTMLElement>('[data-stage]');
+  if (stage) initStickers(stage);
+  document.querySelector<HTMLElement>('[data-tidy]')?.removeAttribute('tabindex');
+</script>

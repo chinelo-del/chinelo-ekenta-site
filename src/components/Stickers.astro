@@ -1,0 +1,45 @@
+---
+import { stickers, hello } from '../data/stickers';
+import Sparkle from './Sparkle.astro';
+import Heart from './Heart.astro';
+---
+<p class="vh">{hello.stickersSentence}{stickers.map((s) => s.text).join(', ')}.</p>
+<div class="stickers" data-stickers aria-hidden="true">
+  {stickers.map((s) => (
+    <span
+      class:list={['sticker', `sticker--${s.tone}`, `sticker--${s.shape}`]}
+      data-sticker
+      data-rotate={s.rotate}
+      style={`left:${s.x}%;top:${s.y}%;`}
+    >
+      {s.shape === 'star' && <Sparkle size={14} color="currentColor" />}
+      {s.shape === 'blob' && <Heart size={12} color="currentColor" />}
+      {s.text}
+    </span>
+  ))}
+</div>
+<style>
+  .stickers { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+  .sticker {
+    position: absolute; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab;
+    display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+    font-family: var(--f-body); font-weight: 700; font-size: clamp(0.66rem, 0.55rem + 0.5vw, 0.92rem); letter-spacing: 0.01em;
+    padding: 0.42em 0.9em; border: 3px solid #fff; border-radius: 999px;
+    box-shadow: var(--shadow-sticker);
+    transition: transform 650ms var(--spring), box-shadow var(--t-small) var(--ease), scale var(--t-small) var(--ease);
+    will-change: transform;
+  }
+  .sticker.is-dragging { cursor: grabbing; transition: none; box-shadow: 0 16px 28px -10px rgb(46 15 34 / 0.45); scale: 1.08; }
+  .sticker--bubblegum { background: var(--bubblegum); color: var(--plum); }
+  .sticker--ballet { background: var(--ballet); color: var(--plum); }
+  .sticker--lilac { background: var(--lilac); color: var(--plum); }
+  .sticker--mint { background: var(--mint); color: var(--plum); }
+  .sticker--butter { background: var(--butter); color: var(--plum); }
+  .sticker--cherry { background: var(--cherry); color: #fff; }
+  .sticker--plum { background: var(--plum); color: var(--milk); }
+  .sticker--tag { border-radius: 6px 999px 999px 6px; padding-left: 1.3em; }
+  .sticker--tag::before { content: ''; position: absolute; left: 0.5em; width: 0.42em; height: 0.42em; border-radius: 50%; background: #fff; }
+  .sticker--blob { border-radius: 60% 40% 55% 45% / 55% 60% 40% 45%; padding: 0.55em 1em; }
+  .sticker--star { font-family: var(--f-display); font-style: italic; font-size: clamp(0.9rem, 0.7rem + 0.8vw, 1.3rem); font-weight: 600; padding: 0.35em 0.9em; }
+  :global(.is-tidy) .sticker { --r: 0; }
+</style>

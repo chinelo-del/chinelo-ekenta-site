@@ -1,0 +1,114 @@
+---
+import SectionEyebrow from './SectionEyebrow.astro';
+import { receipt } from '../data/receipt';
+const fmt = (n: number) => n.toLocaleString('en-GB');
+---
+<section id="receipts" class="receipts" data-section aria-labelledby="receipts-h">
+  <div class="wrap receipts__in">
+    <div class="receipts__head">
+      <SectionEyebrow id="receipts" />
+      <h2 id="receipts-h">{receipt.heading}</h2>
+      <p class="lede">{receipt.sub}</p>
+    </div>
+    <div class="till" data-till>
+      <div class="till__slot" aria-hidden="true"><span></span></div>
+      <div class="till__window">
+        <div class="till__paper" data-paper>
+          <div class="till__lines">
+            {receipt.lines.map((l) =>
+              l.kind === 'centre' ? (
+                <p class="r r--c" data-r>{l.text}</p>
+              ) : l.kind === 'rule' ? (
+                <p class="r r--rule" data-r aria-hidden="true"></p>
+              ) : (
+                <div class="r r--item" data-r>
+                  <span class="r__label">{l.label}</span>
+                  <span class="r__dots" aria-hidden="true"></span>
+                  <span class="r__val">{l.prefix}<span data-count={l.value}>{fmt(l.value)}</span>{l.suffix}</span>
+                  {l.note && <span class="r__note">{l.note}</span>}
+                </div>
+              ),
+            )}
+          </div>
+          <svg class="till__zig" viewBox="0 0 200 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h200v2l-5 8-5-8-5 8-5-8-5 8-5-8-5 8-5-8-5 8-5-8-5 8-5-8-5 8-5-8-5 8-5-8-5 8-5-8-5 8-5-8-5 8-5-8-5 8-5-8-5 8-5-8-5 8-5-8-5 8-5-8-5 8-5-8-5 8-5-8-5 8-5-8-5 8-5-8-5 8-5-8-5 8-5-8-5 8-5-8-5 8-5-8-5 8-5-8z" fill="#fff" /></svg>
+        </div>
+      </div>
+      <button type="button" class="btn btn--ghost btn--small till__tear" data-tear data-done={receipt.kept} aria-live="polite">{receipt.tear}</button>
+    </div>
+  </div>
+</section>
+<style>
+  .receipts { padding: clamp(56px, 9vw, 120px) 0; }
+  .receipts__in { display: grid; gap: clamp(28px, 5vw, 64px); }
+  .receipts__head h2 { font-size: clamp(3.4rem, 2rem + 7vw, 8rem); }
+  @media (min-width: 900px) { .receipts__in { grid-template-columns: 1fr minmax(0, 480px); align-items: start; } .receipts__head { position: sticky; top: calc(var(--header-h) + 15vh); } }
+  .till { width: 100%; max-width: 440px; margin-inline: auto; display: flex; flex-direction: column; align-items: center; }
+  .till__slot { width: 100%; height: 34px; background: var(--plum); border-radius: 14px 14px 8px 8px; position: relative; box-shadow: var(--shadow-soft); z-index: 2; }
+  .till__slot span { position: absolute; left: 6%; right: 6%; bottom: 8px; height: 6px; border-radius: 3px; background: #12040d; }
+  .till__window { width: 88%; margin-top: -10px; position: relative; filter: drop-shadow(0 10px 14px rgb(46 15 34 / 0.18)); }
+  .till__paper { position: relative; background: #fff; transition: clip-path 260ms linear, transform 600ms var(--ease); clip-path: inset(0 0 0 0); }
+  .till__lines { padding: 26px clamp(12px, 4vw, 22px) 8px; font-family: var(--f-mono); text-transform: uppercase; font-size: clamp(11.5px, 3.2vw, 14px); line-height: 1.75; letter-spacing: 0.02em; color: var(--plum); }
+  .r { margin: 0; }
+  .r--c { text-align: center; font-weight: 500; }
+  .r--rule { height: 1.75em; background: linear-gradient(90deg, var(--plum) 50%, transparent 50%) 0 50% / 8px 1.5px repeat-x; }
+  .r--item { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.6ch; }
+  .r__label { flex: 0 1 auto; }
+  .r__dots { flex: 1 1 2ch; min-width: 2ch; height: 4px; align-self: baseline; background: radial-gradient(circle, var(--plum) 1px, transparent 1.4px) 0 50% / 0.6em 4px repeat-x; }
+  .r__val { flex: none; margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .r__note { flex-basis: 100%; padding-left: 2ch; }
+  .till__zig { display: block; width: 100%; height: 10px; }
+  .till__tear { margin-top: 30px; }
+  .till.is-torn .till__paper { animation: tear 900ms var(--ease) forwards; }
+  @keyframes tear { 0% { transform: none; } 30% { transform: translateY(26px) rotate(-2.5deg); } 55% { transform: translateY(14px) rotate(-1deg); } 75% { transform: translateY(22px) rotate(-1.8deg); } 100% { transform: translateY(18px) rotate(-1.5deg); } }
+</style>
+<script>
+  import { sound } from '../scripts/sound';
+  import { reducedMotion, onceInView } from '../scripts/env';
+  const till = document.querySelector<HTMLElement>('[data-till]');
+  const paper = till?.querySelector<HTMLElement>('[data-paper]');
+  const lines = Array.from(till?.querySelectorAll<HTMLElement>('[data-r]') ?? []);
+  const fmt = (n: number) => Math.round(n).toLocaleString('en-GB');
+  if (till && paper && !reducedMotion()) {
+    const counters = lines.map((l) => l.querySelector<HTMLElement>('[data-count]'));
+    counters.forEach((c) => { if (c) c.textContent = '0'; });
+    const clipTo = (px: number) => { paper.style.clipPath = `inset(0 0 ${Math.max(0, paper.offsetHeight - px)}px 0)`; };
+    clipTo(0);
+    window.addEventListener('resize', () => { if (!till.classList.contains('is-printed')) clipTo(0); });
+    onceInView(till, () => {
+      let i = 0;
+      const per = 150;
+      sound.purr((lines.length * per) / 1000);
+      const tick = () => {
+        const l = lines[i];
+        if (!l) {
+          paper.style.clipPath = 'inset(0 0 0 0)';
+          till.classList.add('is-printed');
+          return;
+        }
+        clipTo(l.offsetTop + l.offsetHeight + 6);
+        const c = counters[i];
+        if (c) {
+          const target = Number(c.dataset.count);
+          const t0 = performance.now();
+          const run = (now: number) => {
+            const t = Math.min(1, (now - t0) / 700);
+            c.textContent = fmt(target * (1 - Math.pow(1 - t, 3)));
+            if (t < 1) requestAnimationFrame(run);
+          };
+          requestAnimationFrame(run);
+        }
+        i++;
+        window.setTimeout(tick, per);
+      };
+      tick();
+    }, 0.35);
+  }
+  const tear = till?.querySelector<HTMLButtonElement>('[data-tear]');
+  tear?.addEventListener('click', () => {
+    if (till?.classList.contains('is-torn')) return;
+    till?.classList.add('is-torn');
+    paper && (paper.style.clipPath = 'inset(0 0 0 0)');
+    sound.boop();
+    tear.textContent = tear.dataset.done ?? '';
+  });
+</script>

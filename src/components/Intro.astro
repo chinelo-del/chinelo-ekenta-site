@@ -1,0 +1,74 @@
+---
+import { intro } from '../data/site';
+---
+<div class="intro" data-intro role="dialog" aria-modal="true" aria-labelledby="intro-title">
+  <a href="#hello" class="intro__skip" data-intro-skip>{intro.skip}</a>
+  <div class="intro__note" data-intro-note>
+    <svg class="intro__tape" viewBox="0 0 120 30" aria-hidden="true"><rect x="2" y="4" width="116" height="22" rx="2" fill="var(--lilac)" opacity=".8" transform="rotate(-3 60 15)" /></svg>
+    <p id="intro-title" class="intro__title hand">{intro.title}</p>
+    <ul class="intro__lines">
+      {intro.lines.map((l, i) => (
+        <li style={`--i:${i}`} data-intro-line={i}>
+          <svg class="intro__box" width="26" height="26" viewBox="0 0 32 32" aria-hidden="true">
+            <path class="felt" stroke="var(--plum)" stroke-width="1.8" fill="var(--paper)" d="M5.5 6.2c6.8-.9 14-.7 20.6-.2.6 6.6.9 13.4.2 20.1-6.9.6-13.8.5-20.6.1-.5-6.6-.8-13.3-.2-20z" />
+            <path class="felt intro__tick" stroke="var(--bubblegum)" stroke-width="3.6" pathLength="1" d="M7.5 16.8c2.4 1.6 4.3 3.7 5.9 6.3 3.4-6.9 8-12.6 14.3-17.6" />
+          </svg>
+          <span class="hand intro__text">{l}</span>
+        </li>
+      ))}
+    </ul>
+    <svg class="intro__fold" viewBox="0 0 40 40" aria-hidden="true"><path d="M40 0v40H0z" fill="var(--bubblegum)" opacity=".35" /><path d="M40 0L0 40h34a6 6 0 0 0 6-6z" fill="var(--ballet)" /></svg>
+  </div>
+  <div class="intro__actions">
+    <button type="button" class="btn" data-intro-go="sound">{intro.withSound}</button>
+    <button type="button" class="btn btn--ghost" data-intro-go="quiet">{intro.quietly}</button>
+  </div>
+</div>
+<style>
+  .intro { position: fixed; inset: 0; z-index: 200; background: var(--milk); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 28px; padding: calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom)); transition: opacity 600ms var(--ease) 200ms, visibility 0s linear 800ms; }
+  :global(html.intro-on) .intro { display: flex; }
+  .intro.is-leaving { opacity: 0; visibility: hidden; }
+  .intro__skip { position: absolute; top: calc(12px + env(safe-area-inset-top)); right: 16px; min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px; font-weight: 600; }
+  .intro__note { position: relative; width: min(84vw, 340px); padding: 34px 28px 30px; background: var(--butter); box-shadow: 0 22px 40px -18px rgb(46 15 34 / 0.45); transform: rotate(-2.5deg); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 36px), calc(100% - 36px) 100%, 0 100%); transition: transform 800ms var(--ease), opacity 700ms var(--ease); }
+  .intro.is-leaving .intro__note { transform: translateY(-120vh) rotate(-14deg); }
+  .intro__fold { position: absolute; right: 0; bottom: 0; width: 36px; height: 36px; }
+  .intro__tape { position: absolute; top: -12px; left: 50%; width: 110px; transform: translateX(-50%); }
+  .intro__title { font-size: 2.2rem; margin: 0 0 8px; color: var(--plum); }
+  .intro__lines { list-style: none; margin: 0; padding: 0; }
+  .intro__lines li { display: flex; align-items: center; gap: 12px; min-height: 46px; font-size: 1.9rem; }
+  .intro__text { clip-path: inset(0 100% 0 0); animation: write 520ms steps(14, end) forwards; animation-delay: calc(300ms + var(--i) * 520ms); }
+  .intro__tick { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  li[data-intro-line='0'] .intro__tick { animation: tick 380ms var(--ease) forwards 1.75s; }
+  li[data-intro-line='1'] .intro__tick { animation: tick 380ms var(--ease) forwards 2.15s; }
+  .intro.is-met li[data-intro-line='2'] .intro__tick { animation: tick 320ms var(--ease) forwards; }
+  @keyframes write { to { clip-path: inset(0 0 0 0); } }
+  @keyframes tick { to { stroke-dashoffset: 0; } }
+  .intro__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; opacity: 0; animation: fadein 500ms var(--ease) forwards 1.9s; }
+  @keyframes fadein { to { opacity: 1; } }
+  @media (max-width: 420px) { .intro__actions { flex-direction: column; width: min(84vw, 340px); } .intro__actions .btn { width: 100%; } }
+</style>
+<script>
+  import { sound } from '../scripts/sound';
+  const el = document.querySelector<HTMLElement>('[data-intro]');
+  const root = document.documentElement;
+  if (el && root.classList.contains('intro-on')) {
+    try { sessionStorage.setItem('chinelo-intro', 'seen'); } catch { /* ignore */ }
+    let done = false;
+    const finish = (withSound: boolean | null) => {
+      if (done) return;
+      done = true;
+      if (withSound !== null) sound.set(withSound);
+      el.classList.add('is-met');
+      window.setTimeout(() => el.classList.add('is-leaving'), withSound === null ? 0 : 380);
+      window.setTimeout(() => {
+        root.classList.remove('intro-on');
+        document.dispatchEvent(new Event('intro-done'));
+        document.querySelector<HTMLElement>('#hello h1')?.focus({ preventScroll: true });
+      }, withSound === null ? 650 : 1100);
+    };
+    el.querySelectorAll<HTMLButtonElement>('[data-intro-go]').forEach((b) => b.addEventListener('click', () => finish(b.dataset.introGo === 'sound')));
+    el.querySelector('[data-intro-skip]')?.addEventListener('click', (e) => { e.preventDefault(); finish(null); });
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') finish(null); });
+    window.setTimeout(() => el.querySelector<HTMLElement>('[data-intro-go]')?.focus({ preventScroll: true }), 1950);
+  }
+</script>

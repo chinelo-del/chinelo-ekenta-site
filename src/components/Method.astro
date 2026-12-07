@@ -1,0 +1,148 @@
+---
+import SectionEyebrow from './SectionEyebrow.astro';
+import Tick from './Tick.astro';
+import Saucepan from './illustrations/Saucepan.astro';
+import Sparkle from './Sparkle.astro';
+import { recipe } from '../data/recipe';
+import { rich } from '../lib/rich';
+---
+<section id="method" class="method" data-section aria-labelledby="method-h">
+  <div class="wrap method__grid" data-method>
+    <div class="method__panwrap">
+      <div class="method__pan" data-pan>
+        <Saucepan />
+        <div class="method__sprinkles" data-sprinkles aria-hidden="true"></div>
+        <p class="method__allin hand" data-allin aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="method__main">
+      <SectionEyebrow id="method" />
+      <h2 id="method-h" set:html={rich(recipe.heading)} />
+      <p class="method__meta mono">
+        {recipe.meta.map((m, i) => (<>{i > 0 && <Sparkle size={9} />}<span>{m}</span></>))}
+      </p>
+      <div class="method__card">
+        <h3 class="method__sub">{recipe.ingredientsTitle}</h3>
+        <ul class="ingredients">
+          {recipe.ingredients.map((ing) => (
+            <li>
+              <button type="button" class="ingredient" aria-pressed="false" data-ingredient data-tickable>
+                <Tick size={30} />
+                <span>{ing}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <h3 class="method__sub method__sub--method">{recipe.methodTitle}</h3>
+      <ol class="steps">
+        {recipe.steps.map((s, i) => (
+          <li class="step" data-step>
+            <span class="step__num" aria-hidden="true">{i + 1}</span>
+            <div>
+              <h4 class="step__title">{s.title}</h4>
+              <p>{s.body}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+  <template data-allin-text>{recipe.allIn}</template>
+</section>
+<style>
+  .method { padding: clamp(56px, 9vw, 130px) 0; background: radial-gradient(120% 60% at 100% 0%, rgb(217 200 245 / 0.35), transparent 60%); }
+  .method__grid { display: grid; grid-template-columns: 1fr; position: relative; }
+  .method__panwrap { position: sticky; top: calc(var(--header-h) + 8px); height: 0; z-index: 5; display: flex; justify-content: flex-end; pointer-events: none; }
+  .method__pan { position: relative; width: 78px; margin-top: 44px; pointer-events: none; }
+  .method h2 { max-width: 13ch; padding-right: 84px; }
+  .method h2 :global(em) { color: var(--cherry); }
+  .method__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 22px 0 36px; color: var(--plum-soft); font-size: 0.72rem; line-height: 1.6; }
+  .method__card { background: var(--paper); border-radius: 6px; padding: 24px clamp(18px, 3vw, 36px); box-shadow: var(--shadow-soft); background-image: repeating-linear-gradient(180deg, transparent 0 39px, rgb(194 24 91 / 0.1) 39px 40px); position: relative; }
+  .method__card::before { content: ''; position: absolute; top: -10px; left: 30px; width: 80px; height: 22px; background: var(--mint); opacity: 0.85; transform: rotate(-4deg); }
+  .method__sub { font-size: var(--step-2); font-style: italic; margin-bottom: 12px; }
+  .method__sub--method { margin-top: clamp(48px, 7vw, 80px); }
+  .ingredients { list-style: none; margin: 0; padding: 0; }
+  .ingredient { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 6px 4px; background: none; border: 0; text-align: left; cursor: pointer; border-radius: 6px; font-size: var(--step-0); }
+  .ingredient:hover { background: rgb(249 207 217 / 0.4); }
+  .ingredient span { position: relative; transition: color var(--t-small) var(--ease); }
+  .ingredient[aria-pressed='true'] span { color: var(--plum-soft); }
+  .steps { list-style: none; margin: 0; padding: 0; counter-reset: none; }
+  .step { display: grid; grid-template-columns: clamp(64px, 12vw, 120px) 1fr; gap: 8px clamp(12px, 3vw, 28px); align-items: start; padding: 18px 0; border-top: 1px dashed rgb(46 15 34 / 0.2); }
+  .step__num { font-family: var(--f-display); font-size: clamp(4rem, 12vw, 7.5rem); line-height: 0.8; font-weight: 600; color: transparent; -webkit-text-stroke: 1.5px var(--cherry); transition: color var(--t-reveal) var(--ease); }
+  .step.is-in .step__num { color: var(--cherry); }
+  .step__title { font-family: var(--f-display); font-size: var(--step-2); font-weight: 500; margin: 0.15em 0 0.3em; }
+  .step p { margin: 0; max-width: 52ch; }
+  .method__sprinkles { position: absolute; inset: 0; pointer-events: none; }
+  .method__sprinkles :global(i) { position: absolute; left: var(--x); top: 46%; width: 4px; height: 9px; border-radius: 3px; background: var(--c); transform: translateY(0) rotate(var(--r)); animation: drop 700ms var(--ease) forwards; }
+  .method__sprinkles :global(i.is-burst) { animation: burst 900ms var(--ease) forwards; top: 44%; }
+  @keyframes drop { from { transform: translateY(-120px) rotate(0deg); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(0) rotate(var(--r)); opacity: 1; } }
+  @keyframes burst { from { transform: translate(0, 0) rotate(0); opacity: 1; } to { transform: translate(var(--bx), var(--by)) rotate(var(--r)); opacity: 0; } }
+  .method__allin { position: absolute; top: 100%; right: 0; margin: 4px 0 0; font-size: 1.3rem; color: var(--cherry); white-space: nowrap; transform: rotate(-4deg); }
+  @media (min-width: 900px) {
+    .method__grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); column-gap: clamp(32px, 5vw, 80px); }
+    .method__main { grid-column: 1; grid-row: 1; }
+    .method__panwrap { grid-column: 2; grid-row: 1; height: auto; align-self: start; top: calc(var(--header-h) + 12vh); justify-content: center; }
+    .method__pan { width: min(100%, 360px); }
+    .method h2 { padding-right: 0; }
+    .method__allin { right: auto; left: 50%; transform: translateX(-50%) rotate(-4deg); font-size: 1.8rem; }
+  }
+</style>
+<script>
+  import { sound } from '../scripts/sound';
+  import { reducedMotion } from '../scripts/env';
+  const root = document.querySelector<HTMLElement>('[data-method]');
+  const pan = root?.querySelector<HTMLElement>('[data-pan]');
+  const spr = root?.querySelector<HTMLElement>('[data-sprinkles]');
+  const allin = root?.querySelector<HTMLElement>('[data-allin]');
+  const allinText = document.querySelector<HTMLTemplateElement>('[data-allin-text]')?.content.textContent ?? '';
+  const colours = ['var(--bubblegum)', 'var(--lilac)', 'var(--mint)', 'var(--butter)', 'var(--cherry)'];
+  const sprinkle = (burst = false) => {
+    if (!spr || reducedMotion()) return;
+    const i = document.createElement('i');
+    i.style.setProperty('--x', `${30 + Math.random() * 40}%`);
+    i.style.setProperty('--r', `${Math.random() * 180 - 90}deg`);
+    i.style.setProperty('--c', colours[Math.floor(Math.random() * colours.length)] ?? 'var(--bubblegum)');
+    if (burst) {
+      i.classList.add('is-burst');
+      const a = Math.random() * Math.PI * 2;
+      const d = 60 + Math.random() * 80;
+      i.style.setProperty('--bx', `${Math.cos(a) * d}px`);
+      i.style.setProperty('--by', `${Math.sin(a) * d - 40}px`);
+      window.setTimeout(() => i.remove(), 950);
+    }
+    spr.appendChild(i);
+  };
+  const buttons = Array.from(root?.querySelectorAll<HTMLButtonElement>('[data-ingredient]') ?? []);
+  let cooked = false;
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', String(on));
+    b.classList.toggle('is-ticked', on);
+    if (on) { sprinkle(); sound.tick(); }
+    const all = buttons.every((x) => x.getAttribute('aria-pressed') === 'true');
+    if (all && !cooked) {
+      cooked = true;
+      root?.classList.add('is-cooking');
+      for (let k = 0; k < 22; k++) sprinkle(true);
+      if (allin) allin.textContent = allinText;
+    } else if (!all && cooked) {
+      cooked = false;
+      root?.classList.remove('is-cooking');
+      if (allin) allin.textContent = '';
+    }
+  }));
+  // method numerals fill and the spoon stirs as each step comes into view
+  const steps = Array.from(root?.querySelectorAll<HTMLElement>('[data-step]') ?? []);
+  const update = () => pan?.style.setProperty('--stir', String(steps.filter((s) => s.classList.contains('is-in')).length));
+  if (reducedMotion() || !('IntersectionObserver' in window)) {
+    steps.forEach((s) => s.classList.add('is-in'));
+    update();
+  } else {
+    const io = new IntersectionObserver((es) => {
+      for (const e of es) if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+      update();
+    }, { rootMargin: '0px 0px -35% 0px' });
+    steps.forEach((s) => io.observe(s));
+  }
+</script>

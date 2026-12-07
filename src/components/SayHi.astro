@@ -1,0 +1,104 @@
+---
+import SectionEyebrow from './SectionEyebrow.astro';
+import Footer from './Footer.astro';
+import { sayHi } from '../data/sayHi';
+import { site } from '../data/site';
+import { rich } from '../lib/rich';
+---
+<section id="say-hi" class="hi" data-section aria-labelledby="hi-h">
+  <div class="wrap">
+    <SectionEyebrow id="say-hi" />
+    <h2 id="hi-h" set:html={rich(sayHi.heading)} />
+    <p class="lede">{sayHi.intro}</p>
+    <form class="composer" data-composer data-email={site.email} data-subject={site.mailSubject} novalidate>
+      <div class="composer__chips" role="group" aria-label={sayHi.chipsLabel}>
+        {sayHi.chips.map((c) => <button type="button" class="chipbtn" data-chip>{c}</button>)}
+      </div>
+      <div class="composer__bar">
+        <label for="hi-msg" class="vh">{sayHi.fieldLabel}</label>
+        <textarea id="hi-msg" name="message" rows="2" placeholder={sayHi.placeholder} data-msg-field></textarea>
+        <button type="submit" class="composer__send" aria-label={sayHi.send} data-send>
+          <svg class="plane" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M3 15L29 4 22 28l-6-8z" fill="var(--milk)" stroke="var(--plum)" stroke-width="2" stroke-linejoin="round" />
+            <path d="M16 20L29 4 11 17z" fill="var(--ballet)" stroke="var(--plum)" stroke-width="2" stroke-linejoin="round" />
+            <path d="M11 17l1 9 4-6" fill="var(--bubblegum)" stroke="var(--plum)" stroke-width="2" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+      <p class="composer__empty hand" data-empty aria-live="polite"></p>
+      <template data-empty-text>{sayHi.empty}</template>
+    </form>
+    <ul class="hi__links">
+      <li><span class="mono">{sayHi.linkLabels.email}</span> <a href={`mailto:${site.email}`}>{site.email}</a></li>
+      <li><span class="mono">{sayHi.linkLabels.linkedin}</span> <a href={site.linkedin} target="_blank" rel="noopener noreferrer">{sayHi.linkedinText}<span class="vh"> (opens in a new tab)</span></a></li>
+      <li><span class="mono">{sayHi.linkLabels.x}</span> <a href={site.x} target="_blank" rel="noopener noreferrer">{site.xHandle}<span class="vh"> (opens in a new tab)</span></a></li>
+    </ul>
+  </div>
+  <Footer />
+</section>
+<style>
+  .hi { background: var(--plum); color: var(--milk); padding: clamp(64px, 10vw, 140px) 0 0; }
+  .hi :global(.eyebrow) { color: #f1d9e3; }
+  .hi :global(.tick__box) { fill: transparent; stroke: var(--milk); }
+  .hi h2 { color: var(--milk); font-size: clamp(2.8rem, 1.6rem + 6vw, 7rem); max-width: 12ch; }
+  .hi h2 :global(em) { color: var(--bubblegum); }
+  .hi .lede { color: #f1d9e3; margin-top: 18px; }
+  .hi a { color: var(--bubblegum); }
+  .hi a:hover { color: var(--milk); }
+  .hi :focus-visible { outline-color: var(--bubblegum); }
+  .composer { margin-top: clamp(32px, 5vw, 56px); max-width: 760px; }
+  .composer__chips { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .chipbtn { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid rgb(255 244 246 / 0.5); background: rgb(255 244 246 / 0.06); color: var(--milk); cursor: pointer; font-weight: 600; font-size: 0.95rem; transition: background var(--t-small) var(--ease), border-color var(--t-small) var(--ease); }
+  .chipbtn:hover { background: rgb(255 126 176 / 0.2); border-color: var(--bubblegum); }
+  .composer__bar { display: flex; align-items: flex-end; gap: 10px; background: var(--milk); border-radius: 30px; padding: 8px 8px 8px 22px; box-shadow: 0 0 0 4px rgb(255 126 176 / 0.25); }
+  .composer__bar:focus-within { box-shadow: 0 0 0 4px var(--bubblegum); }
+  textarea { flex: 1; resize: none; border: 0; background: transparent; color: var(--plum); font: inherit; font-size: 1.0625rem; line-height: 1.45; padding: 12px 0; min-height: 52px; max-height: 220px; outline: none; field-sizing: content; cursor: text; }
+  textarea::placeholder { color: #8a6278; }
+  .composer__send { flex: none; width: 56px; height: 56px; border-radius: 50%; border: 0; background: var(--bubblegum); display: grid; place-items: center; cursor: pointer; transition: transform var(--t-small) var(--spring), background var(--t-small) var(--ease); }
+  .composer__send:hover { transform: rotate(-8deg) scale(1.05); background: var(--ballet); }
+  .composer__send:focus-visible { outline: 3px solid var(--plum); outline-offset: 3px; }
+  .composer__send.is-shake { animation: shake 450ms var(--ease); }
+  @keyframes shake { 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+  .plane { transition: none; }
+  .composer__send.is-flying .plane { animation: fly 1.1s var(--ease) forwards; }
+  @keyframes fly { 0% { transform: none; } 40% { transform: translate(40px, -60px) rotate(-12deg); opacity: 1; } 60% { opacity: 0; transform: translate(140px, -160px) rotate(-20deg); } 61% { transform: translate(-30px, 20px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+  .composer__empty { min-height: 1.4em; margin: 10px 0 0 18px; font-size: 1.5rem; color: var(--bubblegum); }
+  .hi__links { list-style: none; padding: 0; margin: clamp(40px, 6vw, 72px) 0 0; display: grid; gap: 10px; }
+  .hi__links li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+  .hi__links .mono { width: 7.5em; color: #f1d9e3; font-size: 0.72rem; letter-spacing: 0.16em; }
+  .hi__links a { font-size: var(--step-1); font-family: var(--f-display); word-break: break-word; min-height: 44px; display: inline-flex; align-items: center; }
+</style>
+<script>
+  import { sound } from '../scripts/sound';
+  const form = document.querySelector<HTMLFormElement>('[data-composer]');
+  const field = form?.querySelector<HTMLTextAreaElement>('[data-msg-field]');
+  const send = form?.querySelector<HTMLButtonElement>('[data-send]');
+  const empty = form?.querySelector<HTMLElement>('[data-empty]');
+  const emptyText = form?.querySelector<HTMLTemplateElement>('[data-empty-text]')?.content.textContent ?? '';
+  form?.querySelectorAll<HTMLButtonElement>('[data-chip]').forEach((c) => c.addEventListener('click', () => {
+    if (!field) return;
+    field.value = c.textContent?.trim() ?? '';
+    field.focus();
+    if (empty) empty.textContent = '';
+  }));
+  field?.addEventListener('input', () => { if (empty && field.value.trim()) empty.textContent = ''; });
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!field || !send) return;
+    const text = field.value.trim();
+    if (!text) {
+      send.classList.remove('is-shake');
+      void send.offsetWidth;
+      send.classList.add('is-shake');
+      if (empty) empty.textContent = emptyText;
+      field.focus();
+      return;
+    }
+    send.classList.remove('is-flying');
+    void send.offsetWidth;
+    send.classList.add('is-flying');
+    sound.whoosh();
+    const href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(form.dataset.subject ?? '')}&body=${encodeURIComponent(text)}`;
+    window.setTimeout(() => { window.location.href = href; }, 450);
+  });
+</script>
