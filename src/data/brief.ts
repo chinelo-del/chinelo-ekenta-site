@@ -1,7 +1,7 @@
 // Markup used in copy: *italic*, ==highlighter sweep==, ((hand-drawn circle))
 export const brief = {
   heading: 'The brief',
-  photoAlt: 'A second portrait of Chinelo Ekenta, clipped to the brief',
+  photoAlt: 'Chinelo Ekenta on a hike in Jos, hugging a giant balancing boulder',
   rows: [
     { label: 'Project', value: 'Chinelo Ekenta' },
     { label: 'Role', value: 'Project Delivery Lead and Web Designer at Seahawk Media' },

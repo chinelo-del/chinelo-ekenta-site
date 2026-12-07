@@ -2,7 +2,7 @@
 
 Decisions made without asking, so the build could carry on.
 
-1. **Portraits.** The build environment could not reach chineloekenta.com, so the photos were not downloaded at build time. Until `src/assets/photos/hero.jpg` and `src/assets/photos/brief.jpg` exist, the arches show a soft illustrated placeholder (no stock photo, no AI face). Drop the two portraits in with those names and rebuild: they are picked up automatically and served as AVIF and WebP. The four WhatsApp images were not reviewed for the same reason, so none of them are used.
+1. **Photos.** The build environment could not reach chineloekenta.com, so Chinelo supplied the two photos directly: a studio portrait for the hero (`src/assets/photos/hero.jpg`) and a hiking photo on a Jos hill with a balancing boulder for the brief (`src/assets/photos/brief.jpg`). The WhatsApp images listed in the brief were not used. If a photo file is ever missing, the arch falls back to a soft illustrated placeholder.
 2. **Wordmark.** "chinelo" is set in live Bodoni Moda italic text next to an inline SVG heart, rather than outlined SVG paths, so it stays crisp and selectable. The favicon and apple-touch-icon are the heart alone on ballet pink.
 3. **Motion.** Vanilla TypeScript with requestAnimationFrame and IntersectionObserver instead of GSAP: same effects, less JavaScript.
 4. **Progress chip on very small phones.** Under 440px wide the chip shows "3/9 ✓"; the full "3 of 9 ticked" text is still there for screen readers.
