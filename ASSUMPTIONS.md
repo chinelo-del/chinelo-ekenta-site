@@ -10,5 +10,5 @@ Decisions made without asking, so the build could carry on.
 6. **Spinner.** Wheel segments are numbered 1 to 6 and match the numbered list of all six results underneath, so no new copy was needed on the wheel.
 7. **Boarding passes** use "FROM Jos" and "GATE Soon" as their fields.
 8. **Footer** sits inside the plum contact section as requested, as that section's `footer` element.
-9. **Canonical URL** defaults to https://chinelo-ekenta.space.fast. Set `SITE_URL` when building for another domain (see README).
+9. **Canonical URL** defaults to https://chinelo.space.fast. Set `SITE_URL` when building for another domain (see README).
 10. **Intro** is skipped when a page is opened with a #hash (for example from a shared link to one section), as well as for reduced motion and after the first visit in a session.
