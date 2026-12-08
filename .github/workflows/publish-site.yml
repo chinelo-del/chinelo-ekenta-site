@@ -39,7 +39,12 @@ jobs:
 
       # The folder that holds index.html after the build.
       - name: Pack the website
-        run: tar -czf "$RUNNER_TEMP/site.tar.gz" -C dist .
+        # Paths inside the archive start at index.html, with no leading "./".
+        run: |
+          cd dist
+          tar -czf "$RUNNER_TEMP/site.tar.gz" -- *
+          ls -l "$RUNNER_TEMP/site.tar.gz"
+          tar -tzf "$RUNNER_TEMP/site.tar.gz" | head -5
 
       - name: Publish, and wait until it is live
         env:
