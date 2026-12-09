@@ -46,6 +46,7 @@ jobs:
           SITE_KEY: ${{ secrets.SITE_KEY }}
           PUBLISH_URL: https://app.airpanel.net/api/v1/sites/st_nx563xgjfj3lm34z/deployments
         run: |
+          SITE_KEY=$(printf '%s' "$SITE_KEY" | tr -d '\r\n ')
           if [ -z "$SITE_KEY" ]; then echo "Add the site key to this repository as a secret named SITE_KEY."; exit 1; fi
           said() { printf '%s' "$1" | jq -r "$2" 2>/dev/null || printf '%s' "$1"; }
           sent=$(curl -sS --fail-with-body -X POST "$PUBLISH_URL" \
